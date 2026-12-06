@@ -1,0 +1,3 @@
+modality,checkpoint,selected_epoch_of_10,precision,recall,AP50,AP50_95,inference_ms_per_image_T4_fp16
+vis,vis_baseline/weights/epoch8.pt,9,0.914577,0.755124,0.852840,0.440103,4.0
+ir,ir_baseline/weights/epoch9.pt,10,0.953771,0.895349,0.960160,0.588509,3.7
