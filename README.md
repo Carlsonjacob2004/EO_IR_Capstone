@@ -2,7 +2,7 @@
 
 Code, configs, split manifests, and results for our ML capstone using the LLVIP paired visible/infrared dataset.
 
-**Shared Drive folder:** <paste Drive folder link here>
+**Shared Drive folder:** [EO_IR_Capstone](https://drive.google.com/drive/folders/19wUEBCGETrtE-McT0saKraxEuUB6Ca0m)
 
 ---
 
