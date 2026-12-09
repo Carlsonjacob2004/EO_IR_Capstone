@@ -1,0 +1,668 @@
+\documentclass{article}
+
+% if you need to pass options to natbib, use, e.g.:
+%     \PassOptionsToPackage{numbers, compress}{natbib}
+% before loading neurips_2026
+
+% The authors should use one of these tracks.
+% Before accepting by the NeurIPS conference, select one of the options below.
+% 0. "default" for submission
+\usepackage[preprint]{neurips_2026}
+\usepackage{hyperref}
+% the "default" option is equal to the "main" option, which is used for the Main Track with double-blind reviewing.
+% 1. "main" option is used for the Main Track
+%  \usepackage[main]{neurips_2026}
+% 2. "position" option is used for the Position Paper Track
+%  \usepackage[position]{neurips_2026}
+% 3. "eandd" option is used for the Evaluations & Datasets Track
+ % \usepackage[eandd]{neurips_2026}
+% 4. "creativeai" option is used for the Creative AI Track
+%  \usepackage[creativeai]{neurips_2026}
+% 5. "sglblindworkshop" option is used for the Workshop with single-blind reviewing
+ % \usepackage[sglblindworkshop]{neurips_2026}
+% 6. "dblblindworkshop" option is used for the Workshop with double-blind reviewing
+%  \usepackage[dblblindworkshop]{neurips_2026}
+% 7. "education" option is used for the Education Track
+%  \usepackage[education]{neurips_2026}
+\usepackage{float}
+\usepackage{graphicx}
+% Added for the class article section at the end of this document.
+\usepackage{tabularx}
+\usepackage{array}
+
+% After being accepted, the authors should add "final" behind the track to compile a camera-ready version.
+% 1. Main Track
+ % \usepackage[main, final]{neurips_2026}
+% 2. Position Paper Track
+%  \usepackage[position, final]{neurips_2026}
+% 3. Evaluations & Datasets Track
+ % \usepackage[eandd, final]{neurips_2026}
+% 4. Creative AI Track
+%  \usepackage[creativeai, final]{neurips_2026}
+% 5. Workshop with single-blind reviewing
+%  \usepackage[sglblindworkshop, final]{neurips_2026}
+% 6. Workshop with double-blind reviewing
+%  \usepackage[dblblindworkshop, final]{neurips_2026}
+% Note. For the workshop paper template, both \title{} and \workshoptitle{} are required, with the former indicating the paper title shown in the title and the latter indicating the workshop title displayed in the footnote.
+% For workshops (5., 6.), the authors should add the name of the workshop, "\workshoptitle" command is used to set the workshop title.
+% \workshoptitle{WORKSHOP TITLE}
+% 7. Education Track
+% \usepackage[education, final]{neurips_2026}
+
+% "preprint" option is used for arXiv or other preprint submissions
+ % \usepackage[preprint]{neurips_2026}
+
+% to avoid loading the natbib package, add option nonatbib:
+%    \usepackage[nonatbib]{neurips_2026}
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+
+% Placeholder text the team must replace (used only in the class article section).
+\newcommand{\fillin}[1]{\textcolor{red}{[#1]}}
+
+% Note. For the workshop paper template, both \title{} and \workshoptitle{} are required, with the former indicating the paper title shown in the title and the latter indicating the workshop title displayed in the footnote.
+\title{Evaluating Visible-Infrared Fusion for Low-Light Pedestrian Detection}
+
+
+% The \author macro works with any number of authors. There are two commands
+% used to separate the names and addresses of multiple authors: \And and \AND.
+%
+% Using \And between authors leaves it to LaTeX to determine where to break the
+% lines. Using \AND forces a line break at that point. So, if LaTeX puts 3 of 4
+% authors names on the first line, and the last on the second line, try using
+% \AND instead of \And before the third author name.
+
+
+\author{%
+  Jayarsh Singh, Jacob Carlson, Walter Tun, Abdulrahman Redi\\
+  Computer Science\\
+  Virginia Tech\\
+  % Affiliation \\
+  % Address \\
+  % \texttt{email} \\
+  % \AND
+  % Coauthor \\
+  % Affiliation \\
+  % Address \\
+  % \texttt{email} \\
+  % \And
+  % Coauthor \\
+  % Affiliation \\
+  % Address \\
+  % \texttt{email} \\
+  % \And
+  % Coauthor \\
+  % Affiliation \\
+  % Address \\
+  % \texttt{email} \\
+}
+
+\usepackage{caption}
+\captionsetup{
+    font={small,it},
+    justification=centering
+}
+
+\begin{document}
+
+
+\maketitle
+\raggedbottom
+
+\begin{abstract}
+    We investigated whether visible--infrared fusion improves low-light
+    pedestrian detection as sensor quality changes. Using LLVIP, we
+    compared visible-only (VIS) and infrared-only (IR) YOLOv5s detectors
+    with fixed 50/50 fusion and adaptive CNN fusion. Both fusion methods
+    used the same frozen detector. We evaluated all four methods on 3,463
+    official test pairs under six input conditions. With visible intensity
+    held at 25\%, adding Gaussian noise to the thermal image reduced
+    IR-only AP50--95 from 63.36\% to 56.94\%. Under that same condition,
+    fixed fusion achieved 64.45\% AP50--95 and adaptive fusion achieved
+    64.22\%. In a separate audit of 300 test pairs, fixed fusion missed
+    fewer pedestrians than IR-only but produced more false positives
+    under combined degradation. Both fusion methods maintained detection
+    performance when thermal noise weakened the IR-only baseline.
+    Adaptive fusion showed no consistent advantage over fixed fusion
+    across the six conditions. These results are limited to one training
+    seed and simulated degradation on LLVIP.
+\end{abstract}
+
+
+
+\section{Introduction and Background}
+A developer evaluating low-light pedestrian detection must determine
+whether combining visible and thermal images improves detection over
+using a thermal camera alone. The LLVIP dataset provides aligned
+visible and thermal images of the same scenes, with bounding boxes
+identifying pedestrians [1]. Jia et al. evaluated image fusion and
+single-sensor pedestrian detection as separate tasks [1]. Jia et al. reported higher detection scores for IR than VIS with both YOLOv5 and YOLOv3 [1]. We extend
+their evaluation by testing whether a detector can locate pedestrians
+more accurately when it receives a blend of the two images.
+
+In our milestone experiments, we trained separate VIS-only and IR-only
+YOLOv5s detectors. On 1,995 development-validation pairs, IR-only
+achieved 58.85\% AP50--95, compared with 44.01\% for VIS-only. We
+used this split for both checkpoint selection and evaluation. These
+preliminary results established IR-only as the stronger single-sensor
+baseline for our final comparison.
+
+We evaluated VIS-only, IR-only, fixed 50/50 fusion, and adaptive
+fusion on 3,463 held-out LLVIP test pairs. On held-out LLVIP images, both fusion methods maintained AP50--95 near 64\% when simulated thermal noise weakened IR-only detection
+at 25\% visible intensity, and adaptive fusion showed no consistent
+advantage over fixed 50/50 fusion across the six tested conditions.
+
+
+\section{Data and Methods}
+\label{sec:methods}
+
+
+\subsection{Data preparation and split}
+
+Our prepared LLVIP training and development-validation subset contained
+12,023 matched VIS--IR image pairs and 34,130 pedestrian boxes [1, 3].
+Each image had a resolution of \(1280 \times 1024\). We converted the
+XML annotations to normalized single-class YOLO labels shared across
+modalities. We discarded five zero-width boxes and excluded two training
+pairs with empty annotations because we could not confirm that the
+images contained no pedestrians. We grouped pairs by the first two
+digits of their image IDs when forming the split. After exclusions,
+the split contained 10,028 training pairs and 1,995 validation pairs,
+with no overlapping pair IDs. The separate official test split
+contained 3,463 pairs and 8,302 annotated pedestrian boxes.
+
+
+
+\subsection{Single-camera detectors}
+
+We trained separate VIS-only and IR-only pedestrian detectors from
+the same COCO-pretrained YOLOv5s weights [2]. Both detectors used
+10 epochs, a training batch size of 8, an image-size setting of 640,
+stochastic gradient descent (SGD), and seed 42. For each detector,
+we selected the checkpoint with the highest development-validation
+AP50--95. The run records include the training configurations,
+environment information, dataset and checkpoint hashes, and selected
+checkpoints.
+
+
+\subsection{Fixed and adaptive fusion}
+For fixed fusion, we averaged each visible image and its paired IR
+image using equal weights. Each pixel in the fused image contained
+50\% of the visible value and 50\% of the IR value. We trained a
+shared YOLOv5s detector for 10 epochs using a mixture of visible,
+IR, and fixed 50/50 images. Each training pair contributed one of
+these three representations. We selected the checkpoint with the
+highest AP50--95 on the mixed development-validation set and froze
+its weights. Both fusion methods used this same detector.
+
+For adaptive fusion, we trained a small convolutional neural network
+(CNN) to choose the visible and IR weights for each image pair. The
+CNN received both images and produced two weights that summed to one.
+We applied these weights to the original images, combined them, and
+passed the resulting image to the frozen detector. We used the
+detector's training loss to update only the fusion CNN. Training
+used five epochs, batch size 4, and a learning
+rate of 0.001. During training, we scaled visible intensity to 100\%, 75\%, 50\%,
+or 25\% of its original value. We selected the fusion checkpoint
+with the lowest development-validation loss. Gaussian noise was
+held out for testing.
+
+Figure~\ref{fig:adaptive-blend} shows an example of the adaptive
+blend. For this pair, the CNN assigned most of the weight to IR,
+so the blended image closely resembles the thermal image.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/05_adaptive_fusion.png}
+    \caption{Adaptive fusion on LLVIP test pair 190143. From left
+    to right, the panels show the original visible image, the
+    original thermal image, and the blended image. For this pair,
+    the CNN assigned 3.90\% of the weight to visible and 96.10\%
+    to IR. Source images are from LLVIP [1].}
+    \label{fig:adaptive-blend}
+\end{figure}
+
+
+\section{Evaluation Design}
+We selected checkpoints on the development-validation split and
+evaluated the selected models on the separate official LLVIP test
+split. Our primary metric was AP50--95 because it accounts for how
+closely predicted boxes match the annotated pedestrian boxes.
+AP50 measures average precision at an intersection-over-union (IoU)
+threshold of 0.50. AP50--95 averages AP across ten IoU thresholds
+from 0.50 to 0.95 in increments of 0.05 [1]. We also recorded
+precision and recall. All four methods used an evaluation batch
+size of 16, an image-size setting of 640, a candidate confidence
+threshold of 0.001, a non-maximum suppression IoU threshold of 0.60,
+and a maximum of 300 detections per image.
+
+
+We evaluated VIS-only, IR-only, fixed 50/50 fusion, and adaptive
+fusion on the same 3,463 official test pairs under six input
+conditions. We first evaluated the original images, then reduced
+visible intensity to 75\%, 50\%, and 25\% of its original value
+while keeping IR unchanged. The fifth condition added Gaussian
+noise to visible images at their original intensity. The sixth
+condition kept visible intensity at 25\% and added Gaussian noise
+to IR. Both noise conditions used a standard deviation of 0.05
+on a 0--1 pixel scale. Comparing the two conditions with visible
+intensity at 25\% allowed us to measure the effect of adding IR
+noise while holding the visible input fixed.
+
+For a separate error audit, we sampled 300 official test pairs using
+seed 42. These pairs contained 717 annotated pedestrians. On the
+original images, we examined VIS-only, IR-only, and adaptive fusion.
+Under combined degradation, we examined IR-only, fixed 50/50 fusion,
+and adaptive fusion. We counted missed pedestrians and false positives
+using a minimum detection confidence of 0.25 and a minimum IoU of
+0.50 to match a prediction to an annotated pedestrian.
+
+For adaptive fusion, we also tested whether low confidence could
+identify image pairs that needed review. We used the strongest
+detection in each pair and assigned a confidence of zero when the
+detector returned no predictions. We set the review threshold to
+0.7157, the tenth percentile of these scores on the clean
+development-validation split. We applied this threshold to the
+audited test pairs and compared the percentage of flagged and
+accepted pairs that contained at least one detection error.
+
+
+\section{Results and Error Analysis}
+
+\subsection{Official test results}
+
+Table~\ref{tab:official-test} shows AP50--95 for all four methods
+on the official test set. On the original images, IR-only achieved
+63.36\% AP50--95 compared with 51.75\% for VIS-only. Fixed fusion
+achieved 63.29\%, close to IR-only, while adaptive fusion achieved
+the highest score at 64.13\%.
+
+\begin{table}[htbp]
+    \centering
+    \caption{AP50--95 (\%) on 3,463 official LLVIP test pairs.
+    Visible intensity is given as a percentage of its original value.
+    Gaussian noise used a standard deviation of 0.05 on a 0--1
+    pixel scale. Bold indicates the highest observed score in each
+    condition.}
+    \label{tab:official-test}
+    \small
+    \begin{tabular}{lrrrr}
+        \hline
+        \textbf{Input condition} & \textbf{VIS-only} &
+        \textbf{IR-only} & \textbf{Fixed 50/50} & \textbf{Adaptive} \\
+        \hline
+        Original inputs        & 51.75 & 63.36 & 63.29 & \textbf{64.13} \\
+        VIS at 75\%            & 51.81 & 63.36 & 63.63 & \textbf{64.11} \\
+        VIS at 50\%            & 51.39 & 63.36 & 63.95 & \textbf{64.13} \\
+        VIS at 25\%            & 48.32 & 63.36 & \textbf{64.29} & 64.15 \\
+        Gaussian noise on VIS  & 43.85 & 63.36 & 63.76 & \textbf{64.10} \\
+        VIS at 25\% + IR noise & 48.32 & 56.94 & \textbf{64.45} & 64.22 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+With visible intensity held at 25\%, adding thermal noise reduced
+IR-only AP50--95 from 63.36\% to 56.94\%, a decrease of 6.43
+percentage points based on the unrounded scores. Under the same
+change, fixed fusion went from 64.29\% to 64.45\%, and adaptive
+fusion went from 64.15\% to 64.22\%. Both fusion methods therefore
+maintained AP50--95 near 64\% in the condition where IR-only
+performance declined. Across all six conditions, the largest
+difference between fixed and adaptive fusion was 0.84 percentage
+points, observed on the original images.
+
+We also examined how the adaptive CNN weighted the two images as
+visible intensity decreased. On the original images, the average
+visible weight was 6.91\%. When visible intensity was reduced to
+25\%, the average visible weight increased to 11.55\%. The CNN
+assigned most of the weight to IR in both conditions, but it gave
+the visible image more weight as the image became darker.
+
+\subsection{Error analysis}
+\begin{table}[htbp]
+    \centering
+    \caption{Detection errors under combined degradation on 300
+    sampled LLVIP test pairs. The sample contained 717 annotated
+    pedestrians, including 180 small pedestrians. Visible intensity
+    was held at 25\%, and Gaussian noise was added to IR. Errors were
+    counted at detection confidence $\geq 0.25$ and match IoU
+    $\geq 0.50$. Small misses are included in total misses.}
+    \label{tab:error-audit}
+    \begin{tabular}{lrrr}
+        \toprule
+        Method & Total misses & False positives & Small misses \\
+        \midrule
+        IR-only      & 77 & 55 & 42 \\
+        Fixed 50/50  & 42 & 79 & 24 \\
+        Adaptive     & 44 & 81 & 28 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+Table~\ref{tab:error-audit} shows the tradeoff between missed
+pedestrians and false positives under combined degradation. At the
+same detection threshold, fixed fusion detected 35 more pedestrians
+overall than IR-only and produced 24 additional false positives.
+Both fusion methods also missed fewer small pedestrians than IR-only.
+We classified a pedestrian as small when the annotated box height
+was at most 19.043\% of the image height.
+
+On the original images in the 300-pair audit, both detectors matched
+618 of the 717 annotated pedestrians. IR-only matched 51 pedestrians
+that VIS-only missed, and VIS-only matched 23 that IR-only missed.
+Both detectors missed the remaining 25. In pair 190300, IR-only
+matched a pedestrian in a group whose dark clothing was harder to
+see in the visible image. In pair 190102, VIS-only matched a
+pedestrian who was mostly outside the frame at the bottom edge.
+These examples show how the two detectors can miss different
+pedestrians in the same set of scenes.
+
+Figure~\ref{fig:thermal-noise} shows detection results for the same
+image pair shown in Figure~\ref{fig:adaptive-blend}. IR-only detected the marked pedestrian in the original
+thermal image. After we added thermal noise, its prediction no
+longer matched that pedestrian at the audit threshold. Fixed fusion
+detected the same pedestrian using the noisy thermal image and the
+visible image at 25\% intensity.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/07_thermal_noise_example.png}
+    \caption{Official LLVIP test pair 190143. The green box marks the
+    same annotated pedestrian in all three panels. Dashed orange boxes
+    show model predictions. From left to right, the panels show IR-only
+    on the original image, IR-only after thermal noise, and fixed 50/50
+    fusion with the same thermal noise and visible intensity at 25\%.
+    Predictions are displayed at confidence $\geq 0.25$. Source images
+    and annotations are from LLVIP [1]. Predictions and visualization
+    are from our evaluation.}
+    \label{fig:thermal-noise}
+\end{figure}
+
+
+
+\section{Discussion and Conclusion}
+
+Our results show when the second camera helped under the tested
+conditions. IR-only was a strong baseline on the original images,
+and adding visible input through a fixed blend gave a similar
+score. Once thermal noise reduced IR-only performance, both fusion
+methods maintained AP50--95 near 64\%. Fixed and adaptive fusion
+used the same frozen detector, which allowed us to compare the two
+weighting rules directly. The single-camera detectors were trained separately, so comparisons with them measure the performance of the complete systems. Fixed and adaptive fusion differed by less than one percentage
+point in every condition, and the higher-scoring method changed
+with the condition. The equal blend was therefore a
+competitive choice under our protocol.
+
+We also tested whether low detection confidence could identify
+image pairs that needed review. Under combined degradation, the
+rule flagged 24 of the 300 audited pairs. Six of the 24 flagged
+pairs contained at least one adaptive detection error (25.0\%).
+Among the 276 accepted pairs, 80 contained an error (29.0\%).
+Pairs flagged for review had a slightly lower observed error rate
+than accepted pairs, so the rule did not identify a higher-error
+group in this sample. One limitation is that the rule uses only
+the strongest detection in an image. A detector can identify one
+pedestrian with high confidence while missing another pedestrian
+in the same scene.
+
+Our evaluation used one training seed and aligned image pairs from
+LLVIP. We did not measure variation across training runs, so the
+small differences between fixed and adaptive fusion may change with
+a different seed. We also tested simulated changes in image quality.
+Before using a detector at a specific crossing, the perception
+team would need to test it on paired, annotated nighttime footage
+from that site, including cases with camera misalignment. During
+use, the team should review a sample of detections and missed
+pedestrians at the intended detection threshold. It should repeat
+the evaluation after a camera is moved or replaced.
+
+On the held-out LLVIP test set, the benefit of adding visible input
+was clearest when thermal quality declined. On the original images,
+fixed fusion and IR-only achieved similar AP50--95. With visible
+intensity held at 25\% and noise added to IR, fixed fusion achieved
+64.45\% AP50--95 compared with 56.94\% for IR-only. In the 300-pair
+audit, fixed fusion also missed fewer pedestrians, although it
+produced more false positives at the same detection threshold.
+For a developer evaluating fusion under these conditions, our
+results support the equal blend as a starting point. The learned
+blend showed no consistent improvement over fixed fusion across
+the six conditions we tested.
+
+
+
+
+\section*{Contributions, Acknowledgements, and Project Artifacts}
+
+Jayarsh Singh led baseline model trainings, fusion model trainings, evaluations, and acted as scrum master.
+Jacob Carlson supported detector setup and model training checkpoint verification along with error auditing. Walter Tun managed the data splits and annotations. Abdulrahman Redi reviewed qualitative examples, baseline comparisons and analysis, limitations, and presentation material. We used OpenAI Codex during final report revision to compare the draft with the rubric and suggest wording edits.
+
+The \href{https://github.com/Carlsonjacob2004/EO_IR_Capstone}
+{team repository} contains setup instructions and environment
+information. The \href{https://github.com/Carlsonjacob2004/EO_IR_Capstone/tree/main/notebooks}
+{project notebooks} cover data preparation, baseline training and
+evaluation, fixed and adaptive fusion, and the official test
+evaluation and error audit. The
+\href{https://drive.google.com/drive/folders/1LwChI60eiiP-dnSKjTBIeghoGgcQok2h}
+{final evaluation folder} contains the test protocol, method scores,
+error-audit tables, and figures.
+
+
+
+
+
+
+
+\section{References}
+
+
+[1] Xinyu Jia, Chuang Zhu, Minzhen Li, Wenqi Tang, Shengjie Liu, and Wenli Zhou. LLVIP: A Visible-infrared Paired Dataset for Low-light Vision. arXiv:2108.10831v4, revised June 14, 2023. \href{https://arxiv.org/pdf/2108.10831v4}{Revised Paper}.
+
+[2] Ultralytics. YOLOv5. GitHub software repository. \href{https://github.com/ultralytics/yolov5}{Official repository}. Accessed October 30, 2026.
+
+[3] LLVIP authors. LLVIP: Official dataset and code repository. GitHub. \href{https://github.com/bupt-ai-cz/LLVIP}{Official LLVIP repository}. Accessed October 30, 2026.
+
+
+%====================================================================
+% CLASS ARTICLE SUBMISSION
+% For "From AI Output to Justified Use: Trust and Evidence Across Domains".
+% Numbers match the report above. References [1]--[3] are the report's;
+% [4]--[7] are added here and listed at the end of this section.
+%====================================================================
+\clearpage
+\section*{Class Article Submission}
+\addcontentsline{toc}{section}{Class Article Submission}
+
+\noindent\textbf{Article:} \emph{From AI Output to Justified Use: Trust and
+Evidence Across Domains}\\
+\textbf{Case:} Visible--infrared fusion for low-light pedestrian detection
+(LLVIP)
+
+\subsection*{Thesis}
+
+For a developer evaluating low-light pedestrian detection, our evidence
+supports a fixed 50/50 visible--thermal blend as a safeguard when thermal
+image quality declines (64.45\% vs.\ 56.94\% AP50--95 for IR-only on the
+official LLVIP test set) under one training seed and simulated degradation,
+but does not support claims that fusion improves accuracy on clean images or
+that learned adaptive weighting beats the equal blend; multiple training
+seeds and paired, annotated footage from the deployment site would be needed
+before broader use.
+
+\subsection*{Standardized Case Summary}
+
+\paragraph{Domain and decision.}
+Electro-optical/infrared perception for detecting pedestrians at night. A
+developer must decide whether to combine visible and thermal cameras or rely
+on thermal alone, and whether a learned fusion rule is worth its added
+complexity.
+
+\paragraph{AI output.}
+Pedestrian bounding boxes with confidence scores from YOLOv5s [2] and, for
+adaptive fusion, a per-pair visible/IR weight from a small CNN.
+
+\paragraph{Evidence.}
+We trained VIS-only and IR-only detectors separately, and a shared detector,
+later frozen, on a mix of visible, IR and 50/50-blended images for both fusion
+methods. All four methods were evaluated once on 3,463 official LLVIP test
+pairs [1] under six conditions. On original images, IR-only reached 63.36\%
+AP50--95, fixed fusion 63.29\% and adaptive fusion 64.13\%; VIS-only reached
+51.75\%. With visible intensity at 25\% and Gaussian noise added to IR,
+IR-only fell to 56.94\% while fixed and adaptive fusion held at 64.45\% and
+64.22\%. In a 300-pair audit under that condition, fixed fusion missed 42 of
+717 pedestrians compared with 77 for IR-only, but produced 79 false positives
+compared with 55.
+
+\paragraph{What the evidence does not support.}
+Fixed and adaptive fusion differed by less than one percentage point in every
+condition, and which method scored higher changed with the condition. The CNN
+kept about 90\% of its weight on IR even when IR was the noisy input. A review
+rule based on the strongest detection's confidence flagged pairs with a lower
+error rate (25.0\%) than the pairs it accepted (29.0\%).
+
+\paragraph{Limits.}
+One training seed, simulated degradations, aligned image pairs from one
+dataset, and labels shared across modalities. The single-camera detectors and
+the fusion detector were trained separately, so comparisons with them compare
+complete systems rather than weighting rules alone.
+
+\subsection*{Comparison-Matrix Entry}
+
+\noindent{\small\emph{Field names follow a generic template; rename to match
+the class matrix if it differs.}}
+
+\medskip
+{\small
+\renewcommand{\arraystretch}{1.2}
+\noindent\begin{tabularx}{\linewidth}{>{\bfseries\raggedright\arraybackslash}p{0.25\linewidth}
+  >{\raggedright\arraybackslash}X}
+\toprule
+Field & \textbf{Entry} \\
+\midrule
+Domain &
+Nighttime pedestrian detection from paired visible and thermal cameras \\
+AI output &
+Person bounding boxes and confidence scores (YOLOv5s); per-pair VIS/IR blend
+weights from a small CNN \\
+User / decision &
+Developer choosing between IR-only, fixed fusion and adaptive fusion; not an
+operator acting on live detections \\
+Evidence &
+One-time evaluation of four methods on 3,463 official LLVIP test pairs under
+six conditions; 300-pair error audit; confidence-based review test \\
+Key result &
+Under VIS 25\% + IR noise: fixed 64.45\%, adaptive 64.22\%, IR-only 56.94\%
+AP50--95. Original images: IR-only 63.36\%, fixed 63.29\%, adaptive 64.13\% \\
+Conditions &
+LLVIP aligned night scenes; simulated degradations (visible intensity down to
+25\%, Gaussian noise $\sigma = 0.05$); YOLOv5s at 640; seed 42 \\
+Not supported &
+Clean-image gains from fusion; adaptive over fixed fusion; the CNN detecting a
+failing sensor; confidence-based review; other cameras, sites or real faults \\
+Threats to trust &
+Single seed; simulated degradations; separately trained single-camera and
+fusion detectors; more false positives from fusion at the same threshold \\
+Practices used &
+Scene-grouped split with no overlapping IDs; reserved official test set;
+noise held out of training; recorded configurations, hashes and checkpoints;
+error audit separating misses and false positives \\
+Needed for broader use &
+Multiple seeds; paired, annotated footage from the deployment site, including
+camera misalignment; review of misses and false positives at the operating
+threshold; re-evaluation after a camera is moved or replaced \\
+Status &
+Fixed fusion is justified as a starting point for robustness to thermal
+degradation; adaptive weighting and automated review are not \\
+\bottomrule
+\end{tabularx}
+}
+
+\subsection*{Self-Contained Table}
+
+\begin{table}[H]
+    \centering
+    \caption{Gain from fusion over IR-only and adaptive-fusion weights on
+    3,463 official LLVIP test pairs. AP50--95 (\%). Fixed and adaptive fusion
+    share one frozen YOLOv5s detector trained on visible, IR and 50/50 images;
+    VIS-only and IR-only are separately trained YOLOv5s detectors. Noise is
+    Gaussian ($\sigma = 0.05$ on a 0--1 pixel scale) and was not used in
+    training. One training seed (42).}
+    \label{tab:class-summary}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lrrrrr}
+        \toprule
+        Input condition & IR-only & \shortstack{Fixed\\50/50} & Adaptive &
+        \shortstack{Best fusion\\$-$ IR-only} & \shortstack{Adaptive\\IR weight} \\
+        \midrule
+        Original inputs        & 63.36 & 63.29 & 64.13 & $+0.77$ & 93.09\% \\
+        VIS at 25\%            & 63.36 & 64.29 & 64.15 & $+0.93$ & 88.45\% \\
+        Gaussian noise on VIS  & 63.36 & 63.76 & 64.10 & $+0.74$ & 93.29\% \\
+        VIS at 25\% + IR noise & 56.94 & 64.45 & 64.22 & $\mathbf{+7.52}$ & 88.53\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\noindent Fusion added less than one percentage point over IR-only unless the
+thermal image was degraded, when it added 7.52 points. The adaptive CNN's IR
+weight was nearly the same at VIS 25\% with and without IR noise (88.45\% and
+88.53\%), so its robustness came from blending, not from shifting weight away
+from the noisy sensor. Differences are computed from unrounded scores.
+
+\subsection*{Central References}
+
+\noindent [1] Jia et al., LLVIP dataset (listed above).
+[2] Ultralytics, YOLOv5 (listed above).
+
+\noindent [4] Soonmin Hwang, Jaesik Park, Namil Kim, Yukyung Choi, and In So
+Kweon. Multispectral pedestrian detection: Benchmark dataset and baseline. In
+\emph{Proceedings of the IEEE Conference on Computer Vision and Pattern
+Recognition}, pages 1037--1045, 2015.
+
+\noindent [5] Dan Hendrycks and Thomas Dietterich. Benchmarking neural network
+robustness to common corruptions and perturbations. In \emph{International
+Conference on Learning Representations}, 2019.
+
+\noindent [6] Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Weinberger. On
+calibration of modern neural networks. In \emph{Proceedings of the 34th
+International Conference on Machine Learning}, pages 1321--1330, 2017.
+
+\noindent [7] Sayash Kapoor and Arvind Narayanan. Leakage and the
+reproducibility crisis in machine-learning-based science. \emph{Patterns},
+4(9):100804, 2023.
+
+\subsection*{Synthesis Across Class Projects}
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
+\textbf{Draft:} replace \fillin{Project B} and \fillin{Project C} with two
+real class projects and confirm the bracketed descriptions match them.}}
+
+\medskip
+Our case shows that the use an AI output justifies can differ from the use it
+was built for. We built adaptive fusion to choose which camera to trust, but
+the evidence supports something narrower: an equal blend as redundancy when
+the thermal image degrades. The CNN's sensor weights did not move away from
+the noisy thermal input, so an output that looks interpretable still had to be
+checked against behavior. Compared with \fillin{Project B}, which
+\fillin{evaluates outputs against expert judgment in another domain}, our
+evidence is more controlled and reproducible but less connected to real
+conditions, because every degradation we tested was simulated [5]. Compared
+with \fillin{Project C}, where \fillin{the AI output routes uncertain cases to
+a person}, we share a negative result: flagging low-confidence images did not
+isolate our detector's errors, so human review cannot rest on model confidence
+alone [6]. Our audit adds a second lesson: fusion reduced missed pedestrians
+but added false positives, so whether it is better depends on which error the
+user can tolerate. Across the three cases, bounded claims rested on data held
+out by the factor most likely to leak [7], a test set used once, and a named
+change that triggers re-evaluation. For us, that change is a new camera or
+site.
+
+\end{document}
