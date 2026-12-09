@@ -641,28 +641,26 @@ reproducibility crisis in machine-learning-based science. \emph{Patterns},
 
 \subsection*{Synthesis Across Class Projects}
 
-\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
-\textbf{Draft:} replace \fillin{Project B} and \fillin{Project C} with two
-real class projects and confirm the bracketed descriptions match them.}}
-
-\medskip
-Our case shows that the use an AI output justifies can differ from the use it
-was built for. We built adaptive fusion to choose which camera to trust, but
-the evidence supports something narrower: an equal blend as redundancy when
-the thermal image degrades. The CNN's sensor weights did not move away from
-the noisy thermal input, so an output that looks interpretable still had to be
-checked against behavior. Compared with \fillin{Project B}, which
-\fillin{evaluates outputs against expert judgment in another domain}, our
-evidence is more controlled and reproducible but less connected to real
-conditions, because every degradation we tested was simulated [5]. Compared
-with \fillin{Project C}, where \fillin{the AI output routes uncertain cases to
-a person}, we share a negative result: flagging low-confidence images did not
-isolate our detector's errors, so human review cannot rest on model confidence
-alone [6]. Our audit adds a second lesson: fusion reduced missed pedestrians
-but added false positives, so whether it is better depends on which error the
-user can tolerate. Across the three cases, bounded claims rested on data held
-out by the factor most likely to leak [7], a test set used once, and a named
-change that triggers re-evaluation. For us, that change is a new camera or
-site.
+Our case shows that the use an AI output justifies can be narrower than the
+use it was built for, and two other class projects face versions of the same
+problem. We built adaptive fusion to choose which camera to trust, but the
+evidence supports only an equal blend as redundancy when the thermal image
+degrades: the CNN's weights did not move away from the noisy thermal input.
+The UAV PID auto-tuning project faces this risk in its next step. Its CMA-ES
+tuner outperformed a manually tuned baseline by 9.2\% in a simulator with
+Perlin-noise disturbances, and a Transformer will be trained to predict the
+tuned gains in real time. Like our adaptive CNN, that model must be checked
+for whether its outputs actually change with the disturbance, and like our
+degradation tests, its evidence is simulated [5]. Its safety requirement,
+staying within tolerance without oscillation, also parallels our audit, where
+fusion reduced missed pedestrians but added false positives: one aggregate
+score can hide the error that matters. The resume-screening audit shows a
+third version. Equal scores across 11 matched resume pairs do not by
+themselves show fairness, just as our near-equal clean-image scores did not
+show that fusion helps. Its qualification-removal stress test plays the role
+of our degradation tests by checking that the system responds to what should
+matter. Across all three projects, a bounded claim needs held-out conditions,
+a test able to reveal failure, and a named change that triggers
+re-evaluation.
 
 \end{document}
