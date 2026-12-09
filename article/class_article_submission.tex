@@ -39,18 +39,13 @@ project repository. Text in \todo{red brackets} must be filled in by the team
 %--------------------------------------------------------------------
 \section{Thesis}
 
-For an engineering team deciding whether a nighttime pedestrian detector should
-fuse visible and thermal cameras or rely on thermal alone, our evidence supports
-image-level VIS--IR fusion as a safeguard against a degraded thermal channel (on
-the 3,463-pair LLVIP test set, both fusion methods held AP\textsubscript{50--95}
-near 64\% when simulated thermal noise lowered thermal-only to 56.9\%) under
-LLVIP's fixed cameras, simulated degradations and single-seed training, but does
-not support claims that fusion improves accuracy on clean images (+0.8 points at
-most), that learned adaptive weighting outperforms a simple 50/50 blend, or that
-detector confidence can flag unreliable images for human review; repeated
-training runs with confidence intervals, real rather than simulated sensor
-faults at new sites, and a review rule shown to catch errors would be needed
-before fusion could be trusted operationally.
+For engineering teams choosing a sensor setup for nighttime pedestrian
+detection, our evidence supports fusing visible and thermal images as a
+safeguard when the thermal camera degrades (AP\textsubscript{50--95} held near
+64\% while thermal-only fell to 56.9\%) under LLVIP's cameras and simulated
+faults, but does not support claims that fusion improves clean-image accuracy
+or that adaptive weighting beats a simple 50/50 blend; repeated training runs
+and tests on real sensor faults would be needed before broader use.
 
 %--------------------------------------------------------------------
 \section{Standardized Case Summary}
