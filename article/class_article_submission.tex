@@ -9,6 +9,7 @@
 \usepackage{array}
 \usepackage{xcolor}
 \usepackage{enumitem}
+\usepackage{float}
 \usepackage[hidelinks]{hyperref}
 
 % Placeholder text the team must replace before submission.
@@ -25,10 +26,10 @@
 \maketitle
 
 \noindent\textbf{Article:} \emph{From AI Output to Justified Use: Trust and Evidence Across Domains}\\
-\textbf{Evidence base:} notebooks \texttt{01}--\texttt{06}, \texttt{manifests/},
-\texttt{requirements/versions.txt},
-\texttt{results/metrics/official\_test\_final\_methods.csv},
-\texttt{results/metrics/dev\_val\_baselines.csv}
+\textbf{Evidence base:} {\raggedright notebooks \texttt{01}--\texttt{06},
+\path{manifests/}, \path{requirements/versions.txt},
+\path{results/metrics/official_test_final_methods.csv},
+\path{results/metrics/dev_val_baselines.csv}\par}
 
 \medskip
 \noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
@@ -99,7 +100,7 @@ class matrix if it differs.}}
 \medskip
 {\small
 \renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\linewidth}{>{\bfseries\raggedright\arraybackslash}p{0.24\linewidth} R}
+\noindent\begin{tabularx}{\linewidth}{>{\bfseries\raggedright\arraybackslash}p{0.24\linewidth} R}
 \toprule
 Field & \textbf{Entry} \\
 \midrule
@@ -159,12 +160,13 @@ justified \\
 %--------------------------------------------------------------------
 \section{Self-Contained Table}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Pedestrian detection accuracy (AP\textsubscript{50--95}, \%) on the
 official LLVIP test set under clean and simulated-degradation conditions.}
 \label{tab:results}
 \small
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 Condition & VIS-only & IR-only & \shortstack{Fixed\\50/50} &
