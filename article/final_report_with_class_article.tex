@@ -642,25 +642,24 @@ reproducibility crisis in machine-learning-based science. \emph{Patterns},
 \subsection*{Synthesis Across Class Projects}
 
 Our case shows that the use an AI output justifies can be narrower than the
-use it was built for, and two other class projects face versions of the same
-problem. We built adaptive fusion to choose which camera to trust, but the
+use it was built for, as two other class projects also show. We built adaptive fusion to choose which camera to trust, but the
 evidence supports only an equal blend as redundancy when the thermal image
-degrades: the CNN's weights did not move away from the noisy thermal input.
-The UAV PID auto-tuning project faces this risk in its next step. Its CMA-ES
-tuner outperformed a manually tuned baseline by 9.2\% in a simulator with
-Perlin-noise disturbances, and a Transformer will be trained to predict the
-tuned gains in real time. Like our adaptive CNN, that model must be checked
-for whether its outputs actually change with the disturbance, and like our
-degradation tests, its evidence is simulated [5]. Its safety requirement,
-staying within tolerance without oscillation, also parallels our audit, where
-fusion reduced missed pedestrians but added false positives: one aggregate
-score can hide the error that matters. The resume-screening audit shows a
-third version. Equal scores across 11 matched resume pairs do not by
-themselves show fairness, just as our near-equal clean-image scores did not
-show that fusion helps. Its qualification-removal stress test plays the role
-of our degradation tests by checking that the system responds to what should
-matter. Across all three projects, a bounded claim needs held-out conditions,
-a test able to reveal failure, and a named change that triggers
-re-evaluation.
+degrades, because the CNN's weights did not move away from the noisy thermal
+input. The UAV PID auto-tuning project faces this risk next. Its CMA-ES tuner
+outperformed a manually tuned baseline by 9.2\% under simulated
+Perlin-noise disturbances [5], and a Transformer will be trained to predict the
+tuned gains in real time. Like our CNN, that model must be checked for whether
+its outputs change with the disturbance. Its requirement to stay within tolerance without oscillation
+parallels our audit, where fusion missed fewer pedestrians but added false
+positives: one aggregate score can hide the error that matters. The
+resume-screening audit found a zero score gap across 11 matched pairs and
+passed 48 of 48 skill-stress checks, but its offline scorer ignores names, so
+these results validate code behavior, not the fairness of an LLM. Like our review
+flag, a measure that cannot respond to the factor in question cannot show it
+is handled. The team's planned repeated LLM calls on 8
+held-out pairs with indirect cues and weaker qualifications play the role of
+our degradation tests. Across all three projects, a bounded claim needs
+held-out conditions, a test able to reveal failure, and a named change that
+triggers re-evaluation.
 
 \end{document}
